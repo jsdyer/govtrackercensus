@@ -1,3 +1,23 @@
-import {counts,sum} from './shared.mjs';
+import {counts,sum,filterRows} from './shared.mjs';
 export const present=rows=>rows;
-export function analyse(rows){const ok=rows.filter(r=>r.status==='ok');return{metrics:[{label:'Homepages in selection',value:rows.length,note:'Curated sample'},{label:'Successful scans',value:ok.length,note:'Failures excluded from counts'},{label:'Different registrable domains',value:new Set(ok.flatMap(r=>r.third_party_domains)).size,note:'Not proof of tracking'},{label:'Known analytics contacts',value:sum(ok,'analytics_requests'),note:'Documented service signatures'}],panels:[{title:'Other domains contacted by homepage',items:ok.map(r=>({label:r.title,value:r.third_party_count})).sort((a,b)=>b.value-a.value),note:'A domain count is not a privacy score.'},{title:'Observed documented service signatures',items:counts(ok,'services'),note:'Counts are homepages contacting the service; tag delivery remains distinct from analytics.'}]};}
+
+// Search names and paths in nested evidence without exposing private values.
+// An unavailable scan carries no evidence of presence or absence.
+export function matching(rows,state){
+ return filterRows(rows.map(r=>({...r, evidence:r.status==='ok'?
+   [...(r.requests||[]).flatMap(q=>[q.host,q.path,...(q.query_names||[])]),
+    ...(r.cookies||[]).map(c=>c.name)].join(' '):''})),state)
+   .map(({evidence,...r})=>r);
+}
+export function analyse(rows){
+ const ok=rows.filter(r=>r.status==='ok');
+ return {metrics:[
+  {label:'Homepages selected',value:rows.length,note:'Public pages only'},
+  {label:'Successful scans',value:ok.length,note:(rows.length-ok.length)+' unavailable'},
+  {label:'Other domains requested',value:new Set(ok.flatMap(r=>r.third_party_domains)).size,note:'Distinct across successful scans'},
+  {label:'Analytics requests',value:sum(ok,'analytics_requests'),note:'Recognized analytics patterns'}
+ ],panels:[
+  {title:'Which services appeared?',field:'services',items:counts(ok,'services'),note:'Number of homepages with a matching request. Select a service to see those institutions. A tag loader can appear without an analytics request.'},
+  {title:'Which other domains did each page request?',items:ok.map(r=>({label:r.title,value:r.third_party_count,record:r})).sort((a,b)=>b.value-a.value),note:'Distinct domains per successful visit. Select a homepage to inspect its requests and cookies.'}
+ ]};
+}

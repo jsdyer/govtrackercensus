@@ -8,8 +8,22 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
  threading.Thread(target=server.serve_forever,daemon=True).start()
  with sync_playwright() as p:
-  browser=p.chromium.launch();page=browser.new_page(viewport={'width':1280,'height':900});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+  import os
+  browser=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"));page=browser.new_page(viewport={'width':1280,'height':900});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   page.goto(f'http://127.0.0.1:{server.server_address[1]}/');page.locator('#rows tr').first.wait_for(timeout=60000)
+  example=page.locator('#examples button').first
+  count=int(example.inner_text().split(' · ')[-1])
+  example.click()
+  assert page.locator('#rows tr').count()==count
+  page.locator('#clear').click()
+  page.locator('.panel button.bar').first.click()
+  assert page.locator('#filter-services').input_value()
+  page.locator('#rows tr button').first.click()
+  assert page.locator('#detail summary').count()>1
+  page.locator('#detail .choices button').first.click()
+  assert page.locator('#filter-third_party_domains').input_value()
+  assert page.locator('#detail').is_hidden()
+  page.locator('#clear').click()
   page.locator('#query').fill('zzzz_no_such_record_5938');assert page.locator('#rows tr').count()==0;assert page.locator('#empty').is_visible()
   page.locator('#query').fill('');page.locator('#rows tr button').first.click();assert page.locator('#detail').is_visible()
   with page.expect_download() as download:page.locator('#export').click()

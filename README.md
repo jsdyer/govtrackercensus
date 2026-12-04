@@ -5,7 +5,7 @@ Who else does a government homepage contact? Compare observed requests, scripts 
 Open https://coolcode.ca/govtrackercensus/
 
 <!-- coolcode:guide -->
-Choose a jurisdiction and open an institution row to inspect its request destinations and cookie names. A third-party request is not proof of tracking. Unavailable scans stay visibly unavailable.
+Try Adobe or Google Analytics to see matching homepages in the selected snapshot. Select a service bar to filter institutions, then open a homepage to inspect hosts, requests and cookies. Choose a domain to see which other pages requested it. A third-party request is not proof of tracking. Unavailable scans stay visibly unavailable.
 <!-- /coolcode:guide -->
 
 ## Sources and interpretation
@@ -17,6 +17,8 @@ Third-party means a different registrable domain, including private suffixes. It
 Cookie values, request bodies and URL query values are not retained. The archive contains destination hosts, paths, parameter names, resource types, response statuses and cookie metadata. Geography, browser version, timing and consent defaults can affect results.
 
 The diary compares subsequent captures. Initial capture is a baseline. A failed scan cannot demonstrate that a technology was removed.
+
+Edit the starter search terms in `web/config.mjs`. The browser recounts matching institutions in each snapshot and hides empty examples. Searches also cover saved request paths, parameter names and cookie names. The domain and service filters match exact recorded labels. Examples matching a complete service label use that filter. Other examples run a text search. Destination counts retain attempted requests, including failed or malformed hosts.
 
 ## Collection and archive
 
