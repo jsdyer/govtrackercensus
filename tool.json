@@ -1,13 +1,18 @@
 {
   "id": "govtrackercensus",
   "title": "Gov Tracker Census",
-  "description": "Who else does a government homepage contact? Compare observed requests, scripts and cookies across a fixed public website sample.",
+  "description": "Compare Adobe, Google, other domains and cookies across saved Canadian government homepage visits. Open individual requests and see how missing scans affect the comparison.",
   "category": "security",
   "tags": [
     "govtrackercensus",
     "security",
     "public data",
-    "history"
+    "history",
+    "Adobe",
+    "Google Analytics",
+    "cookies",
+    "government websites",
+    "privacy"
   ],
   "icon": "history",
   "url": "/govtrackercensus/",

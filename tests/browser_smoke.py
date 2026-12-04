@@ -33,6 +33,19 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   page.locator('body').press('Control+Home');(ROOT/'browser-checks').mkdir(exist_ok=True);page.screenshot(path=str(ROOT/'browser-checks/desktop.png'),full_page=True)
   page.set_viewport_size({'width':390,'height':844});page.screenshot(path=str(ROOT/'browser-checks/mobile.png'),full_page=True)
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), 'Mobile viewport overflow'
+  page.set_viewport_size({'width':320,'height':844})
+  page.goto(f'http://127.0.0.1:{server.server_address[1]}/history/')
+  page.locator('#presets button').first.click()
+  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+  page.locator('#matrix tbody button').first.click()
+  saved=page.locator('#share').evaluate('a=>a.href')
+  page.goto(saved)
+  page.reload()
+  page.locator('#matrix td.yes a').first.click()
+  page.locator('#detail .evidence li').first.wait_for()
+  page.goto(saved)
+  page.select_option('#to',index=0)
+  assert page.locator('#matrix thead th').count()==2
   assert not errors,errors
   browser.close()
  server.shutdown()

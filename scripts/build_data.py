@@ -9,6 +9,8 @@ def assemble(root,stage):
     shutil.copytree(root/'data',stage/'data')
     shutil.copytree(root/'archive',stage/'archive')
     tool=json.loads((root/'tool.json').read_text());url='https://coolcode.ca/'+tool['id']+'/'
+    from history_page import publish
+    publish(root, stage, history, url)
     items=[]
     for entry in reversed(history[-52:]):
         detail='Initial baseline' if entry['initial'] else f"{entry['added']} added, {entry['changed']} changed, {entry['removed']} removed from the selected dataset"

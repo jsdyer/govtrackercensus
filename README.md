@@ -1,11 +1,11 @@
 # Gov Tracker Census
 
-Who else does a government homepage contact? Compare observed requests, scripts and cookies across a fixed public website sample.
+Compare Adobe, Google, other domains and cookies across saved Canadian government homepage visits. Open individual requests and see how missing scans affect the comparison.
 
 Open https://coolcode.ca/govtrackercensus/
 
 <!-- coolcode:guide -->
-Try Adobe or Google Analytics to see matching homepages in the selected snapshot. Select a service bar to filter institutions, then open a homepage to inspect hosts, requests and cookies. Choose a domain to see which other pages requested it. A third-party request is not proof of tracking. Unavailable scans stay visibly unavailable.
+Open Compare dates to follow Google Analytics, Adobe, a domain or a cookie across saved visits. Check how many homepages were available both times. Choose an institution to compare what appeared on each date, or open a chart cell for the recorded requests. A request alone cannot establish tracking.
 <!-- /coolcode:guide -->
 
 ## Sources and interpretation
@@ -19,6 +19,14 @@ Cookie values, request bodies and URL query values are not retained. The archive
 The diary compares subsequent captures. Initial capture is a baseline. A failed scan cannot demonstrate that a technology was removed.
 
 Edit the starter search terms in `web/config.mjs`. The browser recounts matching institutions in each snapshot and hides empty examples. Searches also cover saved request paths, parameter names and cookie names. The domain and service filters match exact recorded labels. Examples matching a complete service label use that filter. Other examples run a text search. Destination counts retain attempted requests, including failed or malformed hosts.
+
+## Compare visits
+
+The [comparison chart](https://coolcode.ca/govtrackercensus/history/) follows one recognized service, provider group, other domain or cookie name. A provider group uses the leading brand in the saved service labels. Review that grouping and the quick examples in `web/history/history.mjs` when adding signatures. Multiple matches on one page count once. A question mark means the visit could not establish presence or absence. A dash means the homepage was outside the selected sample on that date.
+
+[Compare Google Analytics on December 1 and 2](https://coolcode.ca/govtrackercensus/history/#kind=service&value=Google+Analytics&from=2026-12-01T11%3A32%3A41Z&to=2026-12-02T07%3A02%3A36Z&site=ns-legislature). The number of matches fell from three to two. The Nova Scotia Legislature scan became unavailable. Among the twelve homepages successfully checked at the same URL both times, the same two matched. The archive cannot establish that the Legislature removed anything.
+
+Each build checks the saved archive checksums, embeds a small comparison index in the history page and lists the two canonical pages in the sitemap. A cell opens the corresponding compressed visit from this site. The view and selected comparison travel in the URL fragment. Date comparisons use successful observations at both endpoints with the same institution ID and configured URL. Review method and signature changes, redirects and failed requests in the underlying captures. Changes in the snapshot diary include timestamp differences and do not measure changes in technology.
 
 ## Collection and archive
 

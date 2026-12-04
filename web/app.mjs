@@ -1,4 +1,5 @@
 import config from './config.mjs';
+import {provider} from './history/model.mjs';
 import {csv,textValue,format} from './shared.mjs';
 import {analyse,present,matching} from './model.mjs';
 const $=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -64,14 +65,31 @@ function panel(spec){
  if(!spec.items.length)section.append(el('p','No matching observations in this selection.'));
  return section;
 }
-function detail(r){
+function detail(r,match=null){
+ const historyURL='./history/#'+new URLSearchParams({kind:match?.kind||'service',value:match?.value||r.services?.[0]||'',to:data.captured_at,site:r.id});
+
  const box=$('detail');
  box.hidden=false;
  box.replaceChildren(el('h3',r.title+' · '+r.jurisdiction),el('p','Checked '+r.checked_at+' · '+r.status),
    link('Open the public homepage',r.url),' · ',action('Back to institutions',()=>focusHere($('table-caption'))));
+ const comparison=el('p');comparison.append(link('Compare this homepage over time',historyURL));box.append(comparison);
  if(r.status!=='ok'){
   box.append(el('p','The scan could not establish which requests or cookies were present. A missing measurement cannot be read as zero.'),el('p',r.error||r.reason||r.robots_status));
  }else{
+  if(match){
+   const {kind,value}=match;
+   const requests=r.requests.filter(q=>kind==='service'?q.service===value:
+     kind==='provider'?q.service&&provider(q.service)===value:
+     kind==='domain'&&q.third_party&&q.domain===value);
+   const hits=kind==='cookie'?r.cookies.filter(c=>c.name===value).map(c=>c.name+' · '+c.domain+' · '+c.path):
+     requests.map(q=>[q.host,q.path,q.type,q.failed?'failed':q.status?'HTTP '+q.status:'response unknown',q.service].filter(Boolean).join(' · '));
+   const evidence=el('section',undefined,'evidence');
+   evidence.append(el('h4',value+' · '+hits.length+(kind==='cookie'?' matching cookie':' matching request')+(hits.length===1?'':'s')));
+   if(!hits.length)evidence.append(el('p','No match appeared on this successful visit.'));
+   const list=el('ul');
+   for(const hit of hits)list.append(el('li',hit));
+   evidence.append(list);box.append(evidence);
+  }
   box.append(el('p',r.request_count+' requests, including '+r.third_party_request_count+' to other domains. The browser held '+r.cookie_count+' cookies at the end of this visit.'),
     el('h4','Other domains requested'),el('p','Choose a destination to find every homepage that requested it in this snapshot. This resets other filters. Counts include failed attempts and unusual host names recorded by the browser.'));
   const domains=el('div',undefined,'choices');
@@ -124,12 +142,32 @@ async function expand(raw){
  if(raw.baseline_file){const baseline=await loadJSON(raw.baseline_file);result.records=[...baseline.records,...result.records];result.baseline=baseline;if(raw.observations_file){const observations=await loadJSON(raw.observations_file);result.records.push(...observations.filter(r=>(r.first_seen||r.reported_at)<=raw.captured_at).map(r=>({...r,series:'Collected reports'})));}}
  return result;
 }
-async function reloadSelection(){const version=++loadVersion;$('export').disabled=true;$('status').textContent='Loading selected saved dataset…';try{const raw=$('snapshot').value==='current'?current:await loadJSON('./'+$('snapshot').value);const expanded=await expand(raw);if(version!==loadVersion)return;data=expanded;makeControls();metadata();render();}catch(e){if(version===loadVersion)$('status').textContent='That saved selection could not be loaded. Try a different snapshot or province.';console.error(e);}}
+async function reloadSelection(){const version=++loadVersion;$('export').disabled=true;$('status').textContent='Loading selected saved dataset…';try{const raw=$('snapshot').value==='current'?current:await loadJSON('./'+$('snapshot').value);const expanded=await expand(raw);if(version!==loadVersion)return;data=expanded;makeControls();metadata();render();return true;}catch(e){if(version===loadVersion)$('status').textContent='That saved selection could not be loaded. Try a different snapshot or province.';}}
 function metadata(){
  examples();
  $('status').textContent=`Sources checked ${data.checked_at?.replace('T',' ').slice(0,16)||data.captured_at?.slice(0,10)} UTC · snapshot ${data.captured_at?.slice(0,10)}`;$('coverage').textContent=data.coverage;$('notices').replaceChildren(...(data.warnings||[]).map(w=>el('p',w)));$('sources').replaceChildren(...data.sources.map(s=>{const li=el('li');li.append(link(s.label||new URL(s.url).hostname,s.url));if(s.updated)li.append(el('small',' · source dated '+s.updated));return li;}));$('changes').replaceChildren();const c=data.changes;if(c){$('changes').append(el('h3',c.initial?'Baseline established':`${c.added} added · ${c.changed} changed · ${c.removed} absent from this capture`));if(!c.initial&&c.examples.length){const list=el('ul',undefined,'changes-list');for(const e of c.examples){const r=e.after||e.before;list.append(el('li',`${e.kind}: ${r.name||r.title||r.domain||r.institution||r.id}`));}$('changes').append(list);}}
 }
+async function openVisit(){
+ const p=new URLSearchParams(location.hash.slice(1));
+ if(!p.has('visit'))return;
+ const capture=history.find(h=>h.captured_at===p.get('visit'));
+ if(capture){
+  $('snapshot').value=capture.file;
+  state.facets={};
+  state.q=$('query').value='';
+  page=0;
+  if(!await reloadSelection())return;
+  const row=data.records.find(r=>r.id===p.get('id'));
+  if(row){
+   const kind=p.get('kind'),value=p.get('value');
+   detail(row,value&&['service','provider','domain','cookie'].includes(kind)?{kind,value}:null);
+   return;
+  }
+ }
+ $('notices').replaceChildren(el('p','This saved visit could not be found. Choose another date in the comparison.'));
+ focusHere($('notices'));
+}
 $('clear').onclick=()=>choose();
-$('query').addEventListener('input',()=>{state.q=$('query').value;page=0;render();});$('previous').addEventListener('click',()=>{page--;render();});$('next').addEventListener('click',()=>{page++;render();});$('snapshot').addEventListener('change',async()=>{state.facets={...(config.defaults||{})};page=0;await reloadSelection();});
+$('query').addEventListener('input',()=>{state.q=$('query').value;page=0;render();});$('previous').addEventListener('click',()=>{page--;render();});$('next').addEventListener('click',()=>{page++;render();});$('snapshot').addEventListener('change',async()=>{if(location.hash.startsWith('#visit='))window.history.replaceState(null,'',location.pathname);state.facets={...(config.defaults||{})};page=0;await reloadSelection();});
 $('export').addEventListener('click',()=>{const u=URL.createObjectURL(new Blob([csv(visible,config.columns)],{type:'text/csv;charset=utf-8'}));const a=link('CSV',u);a.href=u;a.download=config.id+'-filtered.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);});
-try{[current,history]=await Promise.all([loadJSON('./data/current.json'),loadJSON('./data/history.json')]);data=await expand(current);$('archive-count').textContent=history.length+' capture'+(history.length===1?'':'s');$('archive-date').textContent='Archive began '+history[0].captured_at.slice(0,10);for(const h of [...history].reverse()){const o=el('option',`${h.captured_at.replace('T',' ').slice(0,16)} UTC · ${h.count.toLocaleString()} records`);o.value=h.file;$('snapshot').append(o);}for(const h of [...history].reverse().slice(0,16)){const li=el('li');li.append(el('strong',h.captured_at.slice(0,10)),el('span',h.initial?'First captured baseline':`${h.added} added · ${h.changed} changed · ${h.removed} removed`),el('small',`${h.count.toLocaleString()} records`),link('Download capture','./'+h.file));$('history').append(li);}state.facets={...(config.defaults||{})};makeControls();metadata();render();}catch(e){$('status').textContent='The saved dataset could not be loaded. Try reloading or open the repository archive.';console.error(e);}
+try{[current,history]=await Promise.all([loadJSON('./data/current.json'),loadJSON('./data/history.json')]);data=await expand(current);$('archive-count').textContent=history.length+' capture'+(history.length===1?'':'s');$('archive-date').textContent='Archive began '+history[0].captured_at.slice(0,10);for(const h of [...history].reverse()){const o=el('option',`${h.captured_at.replace('T',' ').slice(0,16)} UTC · ${h.count.toLocaleString()} records`);o.value=h.file;$('snapshot').append(o);}for(const h of [...history].reverse().slice(0,16)){const li=el('li');li.append(el('strong',h.captured_at.slice(0,10)),el('span',h.initial?'First captured baseline':`${h.added} added · ${h.changed} changed · ${h.removed} removed`),el('small',`${h.count.toLocaleString()} records`),link('Download capture','./'+h.file));$('history').append(li);}state.facets={...(config.defaults||{})};makeControls();metadata();render();window.addEventListener('hashchange',openVisit);await openVisit();}catch(e){$('status').textContent='The saved dataset could not be loaded. Try reloading or open the repository archive.';console.error(e);}

@@ -1,6 +1,6 @@
 export default {
   "title": "Gov Tracker Census",
-  "intro": "Which government homepages request Adobe or Google services during an automated visit? Inspect what a fresh browser requested and which cookies it held. We visit selected public pages without signing in or choosing a consent option. A request alone cannot establish tracking.",
+  "intro": "Which government homepages request Adobe or Google services? Explore one date below, or compare visits over time. We open public homepages without signing in or choosing a consent option. A request alone cannot establish tracking.",
   "examples": ["Adobe", "Google Analytics", "Cloudflare", "Canada.ca", "omtrdc.net", "Privacy Commissioner", "robots-disallowed"],
   "eyebrow": "GOVERNMENT WEBSITES / NETWORK OBSERVATIONS",
   "accent": "#765039",

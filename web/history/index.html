@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-CA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which government homepages contacted Adobe or Google over time? · Gov Tracker Census</title>
+<meta name="description" content="Compare Canadian government homepage visits over time. Trace Adobe, Google, other domains and cookie names to individual requests and see where scans were unavailable.">
+<link rel="canonical" href="https://coolcode.ca/govtrackercensus/history/">
+<meta property="og:title" content="What changed on government homepages?">
+<meta property="og:description" content="Compare saved visits, follow a service across institutions and open the request evidence.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://coolcode.ca/govtrackercensus/history/">
+<meta property="og:image" content="https://coolcode.ca/assets/coolcode-share.png"><meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="history.css">
+<script type="module" src="history.mjs"></script>
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+</head><body data-tool-id="govtrackercensus">
+<a class="skip" href="#main">Skip to comparison</a>
+<header><a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a><nav><a href="../">Search visits</a><a href="#latest">Service counts</a></nav></header>
+<main id="main">
+<p class="eyebrow">GOV TRACKER CENSUS / SAVED VISITS</p>
+<h1>What changed on government homepages?</h1>
+<p class="lead">Follow a service across selected federal, BC and Nova Scotia homepages. A missing visit can make a service look less common. Compare the pages we could check both times.</p>
+<p><!-- overview --></p>
+<noscript>Turn on JavaScript to compare dates and open individual observations. The latest service counts are below.</noscript>
+<section id="interactive" hidden>
+<div class="presets" id="presets" aria-label="Examples"></div>
+<div class="filters">
+<label>Look for<select id="kind"><option value="service">Recognized service</option><option value="provider">Provider group</option><option value="domain">Other domain</option><option value="cookie">Cookie name</option></select></label>
+<label>Match<select id="value"></select></label>
+<label>Earlier visit · UTC<select id="from"></select></label>
+<label>Later visit · UTC<select id="to"></select></label>
+</div>
+<p id="definition"></p>
+<div class="finding" role="status"><strong id="headline"></strong><p id="explain"></p><p id="missing"></p></div>
+<div class="heading"><h2 id="subject"></h2><span><a id="share">Permalink</a> <button type="button" id="copy">Copy link</button></span></div>
+<p>Choose a homepage name to compare everything it contacted on the two dates. Choose a cell to open that visit’s evidence. Times are UTC. Multiple visits on one day appear separately.</p>
+<div class="legend"><span class="yes">Yes · observed</span><span class="no">No · no match on this visit</span><span class="unknown">? · scan unavailable</span><span>— · outside sample</span></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Homepage observations, scroll horizontally for more dates"><table id="matrix"><caption id="caption"></caption><thead></thead><tbody></tbody></table></div>
+<section id="compare" tabindex="-1"><h2 id="site"></h2><p id="pair"></p><div id="differences"></div><a href="#subject">Back to the chart ↑</a></section>
+</section>
+<section id="latest"><h2>Recognized services in the latest capture</h2>
+<p>Each homepage counts once per service. Several services can appear together. Choose a service to follow it through the archive.</p>
+<table><thead><tr><th>Service signature</th><th>Matching pages / successful visits</th></tr></thead><tbody><!-- services --></tbody></table>
+</section>
+<section class="reading"><h2>What counts as a match?</h2>
+<p>Each capture uses a fresh browser and a short observation window. We do not sign in or choose a consent option. Requests include failed attempts. Open a cell to see hosts, paths and any response status. A request to a tag loader alone cannot establish which tags ran or what information was collected.</p>
+<p>Provider groups combine recognized service labels under their leading brand, counting each homepage once. Other domains are compared with the homepage’s registrable domain. A different domain can have the same owner. Cookie matches use exact names from the end of the visit. The archive omits cookie and query values.</p>
+<p>Time, browser version, site behaviour and classification changes can affect results. A difference between two visits cannot establish when a change happened or whether it lasted. The chart covers saved captures only.</p>
+<a href="../#method">Sources and method</a> · <a href="../data/history.json">Archive index</a> · <a href="../feed.xml">Snapshot feed</a></section>
+</main><footer><a href="../">Gov Tracker Census</a><a href="https://github.com/jsdyer/govtrackercensus">Source code</a></footer>
+<script id="series" type="application/json"><!-- series --></script>
+</body></html>
