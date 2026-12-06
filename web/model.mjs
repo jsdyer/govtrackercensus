@@ -1,4 +1,11 @@
 import {counts,sum,filterRows} from './shared.mjs';
+// The archive predates municipal and territorial coverage. Derive levels
+// from stable IDs and region labels without changing signed snapshots.
+export function levelOf(row){
+ if(row.id.startsWith('municipal-'))return 'Municipal';
+ if(row.jurisdiction==='Federal')return 'Federal';
+ return ['Yukon','Northwest Territories','Nunavut'].includes(row.jurisdiction)?'Territorial':'Provincial';
+}
 export const present=rows=>rows;
 
 // Search names and paths in nested evidence without exposing private values.

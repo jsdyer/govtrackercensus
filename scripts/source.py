@@ -67,7 +67,7 @@ def crawl(browser,site):
   row['final_url']=sanitize_url(page.url);row['http_status']=response.status if response else None
   title=page.title().lower()
   if row['http_status'] and row['http_status']>=400:row['status']='http-error'
-  elif any(s in title for s in ('access denied','just a moment','verify you are human','captcha')):row['status']='verification-page'
+  elif any(s in title for s in ('access denied','just a moment','verify you are human','captcha','radware page','request rejected','access blocked','attention required!')):row['status']='verification-page'
   else:row['status']='ok'
   primary=domain(urlsplit(page.url).hostname)
   row['site_domain']=primary

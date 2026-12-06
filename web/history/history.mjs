@@ -1,4 +1,5 @@
 import {names,observation,compare,difference} from './model.mjs';
+import {levelOf} from '../model.mjs?v=levels';
 const $ = id => document.getElementById(id);
 const el = (tag,text,cls) => {
   const n=document.createElement(tag);
@@ -87,7 +88,7 @@ function matrix(captures,k,v) {
 }
 function differences(a,b){
   const x=find(a,selected),y=find(b,selected);
-  $('site').textContent=(y||x)?.title||'No homepage selected';
+  $('site').textContent=(y||x)?.title||'No homepage in this selection. Try later dates or another level.';
   const pair=$('pair');pair.replaceChildren();
   for(const c of new Set([a,b])){
     const r=find(c,selected),p=el('span');
@@ -119,16 +120,18 @@ function differences(a,b){
   }
 }
 function render(){
-  const a=series[$('from').selectedIndex],b=series[$('to').selectedIndex],k=$('kind').value,v=$('value').value;
+  const level=$('level').value;
+  const scope=level ? series.map(c=>({...c,rows:c.rows.filter(r=>levelOf(r)===level)})) : series;
+  const a=scope[$('from').selectedIndex],b=scope[$('to').selectedIndex],k=$('kind').value,v=$('value').value;
   $('definition').textContent=definitions[k];
   $('subject').textContent=v+' by homepage';
   for(const p of $('presets').children)p.setAttribute('aria-pressed',String(p.dataset.kind===k&&p.dataset.value===v));
   const s=compare(a,b,k,v);
   if(!selected)selected=(s.appeared[0]||s.absent[0]||s.missing.find(r=>r.before==='yes'||r.after==='yes'))?.id||'';
   describe(a,b,k,v,s);
-  matrix(series.slice($('from').selectedIndex,$('to').selectedIndex+1).reverse(),k,v);
+  matrix(scope.slice($('from').selectedIndex,$('to').selectedIndex+1).reverse(),k,v);
   differences(a,b);
-  const hash='#'+new URLSearchParams({kind:k,value:v,from:a.date,to:b.date,site:selected});
+  const hash='#'+new URLSearchParams({kind:k,value:v,from:a.date,to:b.date,site:selected,...(level?{level}:{})});
   $('share').href=hash;
   $('copy').textContent='Copy link';
   if(location.hash!==hash)window.history.replaceState(null,'',hash);
@@ -138,6 +141,7 @@ function restore(){
   const [k,v]=presets[0]||[Object.keys(choices).find(key=>choices[key].length),''];
   const kind=Object.hasOwn(choices,params.get('kind'))&&choices[params.get('kind')].length?params.get('kind'):k;
   setMatch(kind,params.get('value')||v);
+  $('level').value=params.get('level')||'';
   selected=params.get('site')||'';
   $('from').value=params.get('from')||series[0].date;
   $('to').value=params.get('to')||series.at(-1).date;
@@ -160,6 +164,7 @@ for(const [k,v] of presets){
   const b=button(v,()=>{selected='';setMatch(k,v);render();});
   b.dataset.kind=k;b.dataset.value=v;$('presets').append(b);
 }
+$('level').onchange=()=>{selected='';render();};
 $('kind').onchange=()=>{selected='';setMatch($('kind').value);render();};
 $('value').onchange=()=>{selected='';render();};
 $('copy').onclick=async()=>{

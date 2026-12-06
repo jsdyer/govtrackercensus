@@ -1,7 +1,7 @@
-import config from './config.mjs';
+import config from './config.mjs?v=levels';
 import {provider} from './history/model.mjs';
 import {csv,textValue,format} from './shared.mjs';
-import {analyse,present,matching} from './model.mjs';
+import {analyse,present,matching,levelOf} from './model.mjs?v=levels';
 const $=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const link=(label,url)=>{const a=el('a',label);if(/^https:\/\//.test(url)||/^\.\//.test(url))a.href=url;return a;};
 let current,data,history=[],visible=[],page=0,loadVersion=0;const size=40;const state={q:'',facets:{},min:'',max:'',days:'30'};
@@ -26,6 +26,7 @@ function action(label,run){
  return b;
 }
 function choose(q='',facets={}){
+ if(location.hash.startsWith('#visit='))window.history.replaceState(null,'',location.pathname+location.search);
  $('query').value=state.q=q;
  state.facets=facets;
  page=0;
@@ -35,6 +36,12 @@ function choose(q='',facets={}){
 }
 function examples(){
  const rows=data.records;
+ const levels=$('levels');
+ levels.replaceChildren();
+ for(const level of ['Federal','Provincial','Territorial','Municipal']){
+  const scoped=rows.filter(r=>r.level===level);
+  if(scoped.length)levels.append(action(level+' · '+scoped.length,()=>choose('',{level})));
+ }
  const box=$('examples');
  box.replaceChildren();
  for(const q of config.examples){
@@ -130,6 +137,11 @@ function detail(r,match=null){
 }
 function render(){
  $('detail').hidden=true;
+ const level=state.facets.level;
+ if(!location.hash || location.hash.startsWith('#level=')){
+  const hash=level && !state.q && !Object.entries(state.facets).some(([k,v])=>k!=='level' && v) ? '#level='+level : '';
+  if(location.hash!==hash)window.history.replaceState(null,'',location.pathname+location.search+hash);
+ }
  const filtered=matching(data.records,state);visible=present?present(filtered,state,data):filtered;const output=analyse(filtered,state,data);$('metrics').replaceChildren(...output.metrics.map(m=>{const a=el('article',undefined,'metric');a.append(el('span',m.label),el('strong',format(m.value)),el('small',m.note||''));return a;}));$('analysis').replaceChildren(...output.panels.map(panel));
  $('results').textContent=`${visible.length} of ${data.records.length} homepages · ${data.captured_at.slice(0,10)} UTC. Select an institution to inspect the visit.`;$('head').replaceChildren();const tr=el('tr');for(const c of config.columns)tr.append(el('th',c.label));$('head').append(tr);$('rows').replaceChildren();page=Math.max(0,Math.min(page,Math.ceil(visible.length/size)-1));for(const r of visible.slice(page*size,(page+1)*size)){const row=el('tr');config.columns.forEach((c,i)=>{const td=el('td');if(i===0){const b=el('button',textValue(r[c.key]));b.addEventListener('click',()=>detail(r));td.append(b);}else if(c.key==='services'&&!r.services?.length)td.textContent=r.status==='ok'?'None recognized':'Unavailable';
  else td.textContent=c.money&&Number.isFinite(r[c.key])?'$'+format(r[c.key],2):c.percent&&Number.isFinite(r[c.key])?format(r[c.key],2)+'%':textValue(r[c.key]);row.append(td);});$('rows').append(row);}
@@ -140,6 +152,7 @@ async function expand(raw){
  const result={...raw,records:[...raw.records]};
  if(raw.source_shards){const shard=raw.source_shards.find(s=>s.province===state.province&&s.version===state.version);if(!shard)throw new Error('Province/version shard unavailable');result.records=await loadJSON('./'+shard.file);result.loaded_shard=shard;}
  if(raw.baseline_file){const baseline=await loadJSON(raw.baseline_file);result.records=[...baseline.records,...result.records];result.baseline=baseline;if(raw.observations_file){const observations=await loadJSON(raw.observations_file);result.records.push(...observations.filter(r=>(r.first_seen||r.reported_at)<=raw.captured_at).map(r=>({...r,series:'Collected reports'})));}}
+ result.records=result.records.map(r=>({...r,level:levelOf(r)}));
  return result;
 }
 async function reloadSelection(){const version=++loadVersion;$('export').disabled=true;$('status').textContent='Loading selected saved dataset…';try{const raw=$('snapshot').value==='current'?current:await loadJSON('./'+$('snapshot').value);const expanded=await expand(raw);if(version!==loadVersion)return;data=expanded;makeControls();metadata();render();return true;}catch(e){if(version===loadVersion)$('status').textContent='That saved selection could not be loaded. Try a different snapshot or province.';}}
@@ -149,7 +162,11 @@ function metadata(){
 }
 async function openVisit(){
  const p=new URLSearchParams(location.hash.slice(1));
- if(!p.has('visit'))return;
+ if(!p.has('visit')){
+  const level=p.get('level');
+  if(level && data.records.some(r=>r.level===level))choose('',{level});
+  return;
+ }
  const capture=history.find(h=>h.captured_at===p.get('visit'));
  if(capture){
   $('snapshot').value=capture.file;
@@ -170,4 +187,4 @@ async function openVisit(){
 $('clear').onclick=()=>choose();
 $('query').addEventListener('input',()=>{state.q=$('query').value;page=0;render();});$('previous').addEventListener('click',()=>{page--;render();});$('next').addEventListener('click',()=>{page++;render();});$('snapshot').addEventListener('change',async()=>{if(location.hash.startsWith('#visit='))window.history.replaceState(null,'',location.pathname);state.facets={...(config.defaults||{})};page=0;await reloadSelection();});
 $('export').addEventListener('click',()=>{const u=URL.createObjectURL(new Blob([csv(visible,config.columns)],{type:'text/csv;charset=utf-8'}));const a=link('CSV',u);a.href=u;a.download=config.id+'-filtered.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);});
-try{[current,history]=await Promise.all([loadJSON('./data/current.json'),loadJSON('./data/history.json')]);data=await expand(current);$('archive-count').textContent=history.length+' capture'+(history.length===1?'':'s');$('archive-date').textContent='Archive began '+history[0].captured_at.slice(0,10);for(const h of [...history].reverse()){const o=el('option',`${h.captured_at.replace('T',' ').slice(0,16)} UTC · ${h.count.toLocaleString()} records`);o.value=h.file;$('snapshot').append(o);}for(const h of [...history].reverse().slice(0,16)){const li=el('li');li.append(el('strong',h.captured_at.slice(0,10)),el('span',h.initial?'First captured baseline':`${h.added} added · ${h.changed} changed · ${h.removed} removed`),el('small',`${h.count.toLocaleString()} records`),link('Download capture','./'+h.file));$('history').append(li);}state.facets={...(config.defaults||{})};makeControls();metadata();render();window.addEventListener('hashchange',openVisit);await openVisit();}catch(e){$('status').textContent='The saved dataset could not be loaded. Try reloading or open the repository archive.';console.error(e);}
+try{[current,history]=await Promise.all([loadJSON('./data/current.json'),loadJSON('./data/history.json')]);data=await expand(current);$('archive-count').textContent=history.length+' capture'+(history.length===1?'':'s');$('archive-date').textContent='Archive began '+history[0].captured_at.slice(0,10);for(const h of [...history].reverse()){const o=el('option',`${h.captured_at.replace('T',' ').slice(0,16)} UTC · ${h.count.toLocaleString()} records`);o.value=h.file;$('snapshot').append(o);}for(const h of [...history].reverse().slice(0,16)){const li=el('li');li.append(el('strong',h.captured_at.slice(0,10)),el('span',h.initial?'First captured baseline':`${h.added} added · ${h.changed} changed · ${h.removed} removed`),el('small',`${h.count.toLocaleString()} records`),link('Download capture','./'+h.file));$('history').append(li);}state.facets={...(config.defaults||{})};const level=new URLSearchParams(location.hash.slice(1)).get('level');if(data.records.some(r=>r.level===level))state.facets.level=level;makeControls();metadata();render();window.addEventListener('hashchange',openVisit);await openVisit();}catch(e){$('status').textContent='The saved dataset could not be loaded. Try reloading or open the repository archive.';console.error(e);}

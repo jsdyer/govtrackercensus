@@ -1,7 +1,7 @@
 {
   "id": "govtrackercensus",
   "title": "Gov Tracker Census",
-  "description": "Compare Adobe, Google, other domains and cookies across saved Canadian government homepage visits. Open individual requests and see how missing scans affect the comparison.",
+  "description": "Compare Adobe, Google, other domains and cookies on federal, provincial, territorial and municipal homepages. Inspect saved requests and compare visits over time.",
   "category": "security",
   "tags": [
     "govtrackercensus",
@@ -12,7 +12,15 @@
     "Google Analytics",
     "cookies",
     "government websites",
-    "privacy"
+    "privacy",
+    "cities",
+    "municipal websites",
+    "provinces",
+    "territories",
+    "Halifax",
+    "Langley",
+    "Toronto",
+    "Vancouver"
   ],
   "icon": "history",
   "url": "/govtrackercensus/",
@@ -21,7 +29,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Weekly passive browser observations of 15 federal, BC and Nova Scotia homepages.",
+    "detail": "Weekly passive visits to selected federal institutions, the main government portal in every province and territory, and selected municipalities. Blocked or failed visits stay visible.",
     "cadence": "Weekly"
   }
 }

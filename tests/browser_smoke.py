@@ -11,6 +11,11 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   import os
   browser=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"));page=browser.new_page(viewport={'width':1280,'height':900});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   page.goto(f'http://127.0.0.1:{server.server_address[1]}/');page.locator('#rows tr').first.wait_for(timeout=60000)
+  page.locator('#levels button').filter(has_text='Federal').click()
+  assert page.locator('#filter-level').input_value()=='Federal' and '#level=Federal' in page.url
+  page.reload()
+  page.wait_for_function("document.getElementById('filter-level')?.value==='Federal'")
+  page.locator('#clear').click()
   example=page.locator('#examples button').first
   count=int(example.inner_text().split(' · ')[-1])
   example.click()
@@ -35,6 +40,10 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), 'Mobile viewport overflow'
   page.set_viewport_size({'width':320,'height':844})
   page.goto(f'http://127.0.0.1:{server.server_address[1]}/history/')
+  page.select_option('#level','Federal')
+  assert 'level=Federal' in page.url
+  assert page.locator('#matrix tbody tr').count()>0
+  page.select_option('#level','')
   page.locator('#presets button').first.click()
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
   page.locator('#matrix tbody button').first.click()

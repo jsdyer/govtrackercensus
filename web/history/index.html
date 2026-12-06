@@ -9,7 +9,7 @@
 <meta property="og:type" content="website"><meta property="og:url" content="https://coolcode.ca/govtrackercensus/history/">
 <meta property="og:image" content="https://coolcode.ca/assets/coolcode-share.png"><meta name="twitter:card" content="summary">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="history.css">
-<script type="module" src="history.mjs"></script>
+<script type="module" src="history.mjs?v=levels"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 </head><body data-tool-id="govtrackercensus">
 <a class="skip" href="#main">Skip to comparison</a>
@@ -17,12 +17,13 @@
 <main id="main">
 <p class="eyebrow">GOV TRACKER CENSUS / SAVED VISITS</p>
 <h1>What changed on government homepages?</h1>
-<p class="lead">Follow a service across selected federal, BC and Nova Scotia homepages. A missing visit can make a service look less common. Compare the pages we could check both times.</p>
+<p class="lead">Follow a service across federal, provincial, territorial or municipal homepages. A missing visit can make a service look less common. Compare the pages we could check both times.</p>
 <p><!-- overview --></p>
 <noscript>Turn on JavaScript to compare dates and open individual observations. The latest service counts are below.</noscript>
 <section id="interactive" hidden>
 <div class="presets" id="presets" aria-label="Examples"></div>
 <div class="filters">
+<label>Government level<select id="level"><option value="">All levels</option><option>Federal</option><option>Provincial</option><option>Territorial</option><option>Municipal</option></select></label>
 <label>Look for<select id="kind"><option value="service">Recognized service</option><option value="provider">Provider group</option><option value="domain">Other domain</option><option value="cookie">Cookie name</option></select></label>
 <label>Match<select id="value"></select></label>
 <label>Earlier visit · UTC<select id="from"></select></label>
@@ -36,7 +37,7 @@
 <div class="scroll" tabindex="0" role="region" aria-label="Homepage observations, scroll horizontally for more dates"><table id="matrix"><caption id="caption"></caption><thead></thead><tbody></tbody></table></div>
 <section id="compare" tabindex="-1"><h2 id="site"></h2><p id="pair"></p><div id="differences"></div><a href="#subject">Back to the chart ↑</a></section>
 </section>
-<section id="latest"><h2>Recognized services in the latest capture</h2>
+<section id="latest"><h2>Latest capture across all levels</h2>
 <p>Each homepage counts once per service. Several services can appear together. Choose a service to follow it through the archive.</p>
 <table><thead><tr><th>Service signature</th><th>Matching pages / successful visits</th></tr></thead><tbody><!-- services --></tbody></table>
 </section>
