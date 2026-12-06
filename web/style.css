@@ -19,3 +19,23 @@
 @media(max-width:700px){.receipt .timeline,.receipt .timeline~*{grid-column:1/-1}header nav{flex-wrap:wrap}}
 .hero > *{min-width:0;overflow-wrap:anywhere}
 .choices button{max-width:100%;white-space:normal}
+
+
+/* Keep the tool symbol beside its name and leave room for the controls. */
+header .brand::before {
+  content: "";
+  display: inline-block;
+  width: 2.15rem;
+  height: 2.15rem;
+  margin-right: .55rem;
+  vertical-align: middle;
+  background: url("./favicon.svg") center / contain no-repeat;
+}
+:root { --ink:#123f46; --accent:#11605b; --paper:#f6faf8; --tint:#d9f1eb; }
+header { min-height:0; padding-block:.65rem; flex-wrap:wrap; gap:.4rem 1rem; }
+header .brand { font-size:1.15rem; letter-spacing:-.02em; }
+header nav { flex-wrap:wrap; gap:.35rem 1rem; }
+.hero { padding-block:1.25rem; gap:1.25rem; }
+.hero h1 { font-size:clamp(2rem,4vw,3.35rem); margin-bottom:.55rem; }
+.hero .eyebrow { margin-bottom:.45rem; }
+.hero .intro { font-size:1.05rem; }
