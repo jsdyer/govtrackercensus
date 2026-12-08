@@ -57,7 +57,9 @@ function panel(spec){
  const section=el('section',undefined,'panel');
  section.append(el('h3',spec.title),el('p',spec.note));
  const max=Math.max(1,...spec.items.map(i=>i.value));
- for(const item of spec.items){
+ const extra=el('details');
+ extra.append(el('summary','Show '+(spec.items.length-12)+' more homepages'));
+ for(const [i,item] of spec.items.entries()){
   const b=action('',()=>{
    if(item.record){detail(item.record);return;}
    state.facets[spec.field]=item.label;
@@ -67,8 +69,9 @@ function panel(spec){
   const track=el('span',undefined,'bar-track'),fill=el('span',undefined,'bar-fill');
   fill.style.width=(100*item.value/max)+'%';track.append(fill);
   b.append(el('span',item.label,'bar-label'),track,el('span',String(item.value),'bar-value'));
-  section.append(b);
+  (item.record && i>=12 ? extra : section).append(b);
  }
+ if(extra.children.length>1)section.append(extra);
  if(!spec.items.length)section.append(el('p','No matching observations in this selection.'));
  return section;
 }

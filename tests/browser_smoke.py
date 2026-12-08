@@ -19,7 +19,8 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   example=page.locator('#examples button').first
   count=int(example.inner_text().split(' · ')[-1])
   example.click()
-  assert page.locator('#rows tr').count()==count
+  assert page.locator('#rows tr').count()==min(count,40)
+  assert page.locator('#results').inner_text().startswith(f'{count} of ')
   page.locator('#clear').click()
   page.locator('.panel button.bar').first.click()
   assert page.locator('#filter-services').input_value()

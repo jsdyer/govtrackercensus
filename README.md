@@ -5,12 +5,16 @@ Compare Adobe, Google, other domains and cookies across saved Canadian governmen
 Open https://coolcode.ca/govtrackercensus/
 
 <!-- coolcode:guide -->
-Choose Municipal for city and regional homepages including Halifax, Vancouver and the Township of Langley. Provincial and Territorial include each main government portal. A blocked visit stays visible. Open Compare dates to follow Google Analytics, Adobe, a domain or a cookie across saved visits. Check how many homepages were available both times. Choose an institution to compare what appeared on each date, or open a chart cell for the recorded requests. A request alone cannot establish tracking.
+Search the expanded sample by institution, service or cookie. Choose Municipal for city and regional homepages including Halifax, Vancouver and the Township of Langley. Provincial and Territorial include each main government portal. A blocked visit stays visible. Open Compare dates to follow Google Analytics, Adobe, a domain or a cookie across saved visits. Check how many homepages were available both times. Choose an institution to compare what appeared on each date, or open a chart cell for the recorded requests. A request alone cannot establish tracking.
 <!-- /coolcode:guide -->
 
 ## Sources and interpretation
 
-The expanded sample adds the remaining provincial and territorial portals and 18 selected municipalities to the original 15 federal, BC and Nova Scotia pages. [Explore municipal visits](https://coolcode.ca/govtrackercensus/#level=Municipal) or [compare provincial visits](https://coolcode.ca/govtrackercensus/history/#kind=provider&value=Google&level=Provincial). Older snapshots retain their original coverage. An institution outside the earlier sample has no earlier result. Each configured URL is visited in a fresh Chromium context, with no consent choices, login or other interaction. Robots restrictions and navigation failures remain explicit. This is a homepage sample, not a census of every government website.
+The December 8 expansion draws distinct federal hosts from the [Government of Canada directory](https://www.canada.ca/en/government/dept.html) and adds municipal sites identified on their own public homepages. The [reviewed list](config/sites.json) fixes the exact pages between visits. It includes Crown corporations, museums and tribunals. Compare the same institutions across dates because changes in coverage can move the totals. Earlier snapshots have no observation for newly added pages.
+
+Up to four independent browser workers share the list. Pages on the same configured hostname stay on one worker. Each visit still checks robots rules and opens a fresh context.
+
+The earlier expansion added the remaining provincial and territorial portals and 18 selected municipalities to the original 15 federal, BC and Nova Scotia pages. [Explore municipal visits](https://coolcode.ca/govtrackercensus/#level=Municipal) or [compare provincial visits](https://coolcode.ca/govtrackercensus/history/#kind=provider&value=Google&level=Provincial). Older snapshots retain their original coverage. An institution outside the earlier sample has no earlier result. Each configured URL is visited in a fresh Chromium context, with no consent choices, login or other interaction. Robots restrictions and navigation failures remain explicit. This is a homepage sample, not a census of every government website.
 
 The first expanded capture on 6 December 2026 completed 38 of 44 visits, including 17 of 18 municipal pages. Vancouver, Yukon and Nunavut had unavailable robots rules. BC Laws disallowed the visit. Prince Edward Island returned a verification page and the Northwest Territories visit timed out. Later runs check these URLs again.
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """CI-only proof collector for a fixed public homepage census. Not run locally."""
+from concurrent.futures import ThreadPoolExecutor
 import collections,datetime,json,urllib.request,urllib.error
 from pathlib import Path
 from urllib.parse import urlsplit,parse_qs
@@ -88,14 +89,37 @@ def crawl(browser,site):
  finally:context.close()
  return row
 
-def main():
- sites=json.loads((ROOT/'config/sites.json').read_text());records=[]
+def batches(sites, limit=4):
+ # Keep requests to the same homepage host serial, even when paths differ.
+ groups=collections.defaultdict(list)
+ for site in sites:
+  groups[urlsplit(site['url']).hostname.removeprefix('www.')].append(site)
+ buckets=[[] for _ in range(min(limit,len(groups)))]
+ for group in sorted(groups.values(),key=len,reverse=True):
+  min(buckets,key=len).extend(group)
+ return buckets
+
+def scan_batch(sites):
+ # Playwright's synchronous objects must stay on the thread that owns them.
+ records=[]
  with sync_playwright() as p:
   browser=p.chromium.launch(headless=True)
   version=browser.version
-  for site in sites:
-   row=crawl(browser,site);records.append(row);print(site['id'],row['status'],row.get('request_count','—'),flush=True)
-  browser.close()
+  try:
+   for site in sites:
+    row=crawl(browser,site)
+    records.append(row)
+    print(site['id'],row['status'],row.get('request_count','—'),flush=True)
+  finally:browser.close()
+ return version,records
+
+def main():
+ sites=json.loads((ROOT/'config/sites.json').read_text())
+ with ThreadPoolExecutor(max_workers=4) as pool:
+  results=list(pool.map(scan_batch,batches(sites)))
+ version=results[0][0]
+ by_id={r['id']:r for _,rows in results for r in rows}
+ records=[by_id[site['id']] for site in sites]
  result={'schema':1,'checked_at':datetime.datetime.now(datetime.timezone.utc).isoformat().replace('+00:00','Z'),'browser_version':version,'method_version':'1','classification_version':'2026-11-22','records':records,'notice':'Third-party means a different registrable domain, not necessarily a different owner. A documented analytics service match is evidence of contact, not proof of personal-data collection, consent compliance or tracking behaviour. Missing/blocked scans are unavailable, never zero.'}
  (ROOT/'.cache/gov-scan.json').write_text(json.dumps(result,ensure_ascii=False,separators=(',',':'))+'\n')
  if not any(r['status']=='ok' for r in records):raise RuntimeError('No successful homepage scans; keep previous published dataset')
