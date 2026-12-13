@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-CA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site tracking and phone performance · Gov Tracker Census</title>
+<meta name="description" content="Compare requests and cookies on Canadian government homepages with real Chrome phone loading times for the same websites.">
+<link rel="canonical" href="https://coolcode.ca/govtrackercensus/performance/">
+<link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="compare.css">
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+<script type="module" src="compare.mjs"></script>
+</head>
+<body data-tool-id="govtrackercensus">
+<a class="skip" href="#main">Skip to comparison</a>
+<header><a class="brand" href="../">Gov Tracker Census</a><nav><a href="https://coolcode.ca/">CoolCode</a><a href="../">Search visits</a><a href="../history/">Compare dates</a><a href="#method">Method</a></nav></header>
+<main id="main">
+<p class="eyebrow">VISITOR PERFORMANCE</p>
+<h1>Did the site load faster?</h1>
+<p class="intro">Compare changes in homepage requests and cookies with loading times from real Chrome users on phones. The data can show two changes happening together. It cannot tell us why.</p>
+<p id="status" role="status">Checking saved visits and phone records…</p>
+<section id="compare" hidden>
+<div class="inputs">
+<label>Government homepage<select id="site"></select></label>
+<label>What to compare<select id="signal"><option value="domain">Third-party domains</option><option value="service">Recognized services</option><option value="cookie">Cookie names</option></select></label>
+<label>Earlier visit (UTC)<select id="before"></select></label>
+<label>Later visit (UTC)<select id="after"></select></label>
+</div>
+<div id="shortcuts"></div>
+<div id="result" aria-live="polite">
+<h2 id="title"></h2>
+<p id="takeaway"></p>
+<div id="sides"></div>
+<p id="detail"></p>
+<div id="names"></div>
+</div>
+<p><a id="evidence">All visits and requests</a> · <a id="grade">Phone history in GovGrade</a> · <a id="share">Link to comparison</a></p>
+<details><summary>All successful visits to this homepage</summary><p>Choose Earlier or Later to try another pair. Visits without a matching window still show the homepage evidence.</p>
+<div class="table-wrap"><table><thead><tr><th>Visit (UTC)</th><th id="count"></th><th>Phone LCP</th><th>Period ending</th><th>Compare</th></tr></thead><tbody id="list"></tbody></table></div></details>
+</section>
+<section id="method">
+<h2>How to read this</h2>
+<p>Each homepage visit used a fresh desktop browser for eight seconds after the document loaded, without choosing consent options. The counts use distinct names. A request does not prove someone was tracked. Failed scans and changed homepage URLs cannot stand in for comparable visits.</p>
+<p>Phone loading time is Largest Contentful Paint (LCP). For 75% of eligible Chrome page loads, the largest visible content appeared by the time shown. This covers the entire HTTPS origin, including other pages, devices and visitors than the desktop scan. Lower is faster.</p>
+<p>For each visit we use the first available 28-day window that contains its UTC date, matching the exact final HTTPS origin. Nearby windows share days. Newly scanned sites can take time to appear. Differences in devices, pages or network conditions can change LCP.</p>
+<p><a href="../#method">Homepage research</a> · <a href="/govgrade/performance/captures/crux.json">GovGrade phone records</a> · <a href="https://developer.chrome.com/docs/crux">Chrome UX Report</a>. Both snapshots load from CoolCode. Selections stay in the browser and in the share link.</p>
+</section></main>
+<footer><a href="../">Gov Tracker Census</a><a href="https://github.com/jsdyer/govtrackercensus">Source code</a></footer></body></html>

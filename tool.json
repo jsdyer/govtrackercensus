@@ -1,7 +1,7 @@
 {
   "id": "govtrackercensus",
   "title": "Gov Tracker Census",
-  "description": "Compare Adobe, Google, other domains and cookies on federal, provincial, territorial and municipal homepages. Inspect saved requests and compare visits over time.",
+  "description": "Compare homepage requests and cookies across Canadian governments. Check how real phone loading times changed alongside them.",
   "category": "security",
   "tags": [
     "govtrackercensus",
@@ -20,7 +20,10 @@
     "Halifax",
     "Langley",
     "Toronto",
-    "Vancouver"
+    "Vancouver",
+    "CrUX",
+    "visitor performance",
+    "phone loading times"
   ],
   "icon": "history",
   "url": "/govtrackercensus/",
@@ -29,7 +32,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Weekly passive visits to selected federal institutions, the main government portal in every province and territory, and selected municipalities. Blocked or failed visits stay visible.",
+    "detail": "Weekly government homepage visits and GovGrade’s 28-day Chrome phone loading times. Blocked visits stay visible.",
     "cadence": "Weekly"
   }
 }

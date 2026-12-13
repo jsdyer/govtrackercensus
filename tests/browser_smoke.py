@@ -56,6 +56,18 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   page.goto(saved)
   page.select_option('#to',index=0)
   assert page.locator('#matrix thead th').count()==2
+  import json
+  series={'tables':[{'title':'www.statcan.gc.ca','headers':['From','Through','Largest Contentful Paint (ms)'],'note':'Phone visits, 75th percentile','rows':[['2026-11-01','2026-11-28',1000],['2026-11-08','2026-12-05',1100]]}]}
+  page.route('**/captures/crux.json',lambda r:r.fulfill(json=series))
+  page.goto(f'http://127.0.0.1:{server.server_address[1]}/performance/')
+  page.locator('#compare').wait_for()
+  assert '100 ms slower' in page.locator('#takeaway').inner_text()
+  page.select_option('#signal','cookie')
+  assert 'Cookie names' in page.locator('#takeaway').inner_text()
+  page.reload()
+  page.locator('#compare').wait_for()
+  assert page.input_value('#signal')=='cookie'
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   assert not errors,errors
   browser.close()
  server.shutdown()

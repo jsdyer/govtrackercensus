@@ -6,7 +6,16 @@ Open https://coolcode.ca/govtrackercensus/
 
 <!-- coolcode:guide -->
 Search the expanded sample by institution, service or cookie. Choose Municipal for city and regional homepages including Halifax, Vancouver and the Township of Langley. Provincial and Territorial include each main government portal. A blocked visit stays visible. Open Compare dates to follow Google Analytics, Adobe, a domain or a cookie across saved visits. Check how many homepages were available both times. Choose an institution to compare what appeared on each date, or open a chart cell for the recorded requests. A request alone cannot establish tracking.
+Try Visitor performance and select Information Commissioner. Compare third-party domains on two visits, then check how many days the phone reporting windows share. The phone times cover the full site.
 <!-- /coolcode:guide -->
+
+## [Visitor performance](https://coolcode.ca/govtrackercensus/performance/)
+
+Select any homepage with two successful visits. Compare distinct third-party domains, recognized service names or cookie names and inspect the underlying evidence. The archive preserves visit times in UTC. A star marks visits without a covering phone window.
+
+The build generates history/visits.json from the same verified captures used for Compare dates. The browser reads [GovGrade’s saved CrUX series](https://coolcode.ca/govgrade/performance/captures/crux.json) on entry. Each successful visit matches the exact final HTTPS origin and earliest-ending 28-day interval containing the visit date. The configured homepage URL and origin must both remain consistent. The phone metric is the 75th percentile of Largest Contentful Paint across all eligible pages on that origin. Identical windows have no independent change, and overlapping windows share observations. A desktop homepage visit cannot explain a change in phone performance. The page preserves visit comparisons when the phone archive is unavailable.
+
+No new key, visitor lookup or schedule is involved. New eligible sites and dates appear from the existing collectors. Edit the optional shortcut IDs in web/performance/compare.mjs. The selected comparison lives in the URL fragment.
 
 ## Sources and interpretation
 

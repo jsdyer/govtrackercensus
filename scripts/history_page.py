@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 def compact(row):
     item = {key: row[key] for key in ('id', 'title', 'url', 'jurisdiction', 'status')}
     if row['status'] == 'ok':
+        item.update({k:row[k] for k in ('checked_at','final_url') if k in row})
         item.update(service=sorted(set(row['services'])),
                     domain=sorted(set(row['third_party_domains'])),
                     cookie=sorted({c['name'] for c in row['cookies']}))
@@ -51,9 +52,10 @@ def publish(root, stage, history, base):
                               '<tr><td colspan="2">No recognized matches in this capture.</td></tr>')
     # Embed once so the controls and the static summary always describe the same build.
     payload = json.dumps(captures, separators=(',', ':')).replace('<', r'\u003c')
+    (directory/'visits.json').write_text(payload)
     page.write_text(content.replace('<!-- series -->', payload))
     (stage/'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + ''.join(f'  <url><loc>{base}{path}</loc></url>\n' for path in ('', 'history/'))
+        + ''.join(f'  <url><loc>{base}{path}</loc></url>\n' for path in ('', 'history/', 'performance/'))
         + '</urlset>\n')
